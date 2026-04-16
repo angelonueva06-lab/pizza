@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Button } from '../components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Pizza, Truck, Clock, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function Home() {

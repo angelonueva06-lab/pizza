@@ -4,11 +4,11 @@ import { collection, query, where, onSnapshot, orderBy, doc } from 'firebase/fir
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { Order, OrderStatus } from '../types';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { Separator } from '../components/ui/separator';
-import { ScrollArea } from '../components/ui/scroll-area';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Pizza, Clock, CheckCircle2, Truck, Package, MapPin, Phone, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { format } from 'date-fns';

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, User, LogOut, Menu as MenuIcon, Pizza, LayoutDashboard, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { Button } from './ui/button';
+import { Button } from '@/components/ui/button';
 import { auth } from '../firebase';
 import { signOut, signInWithEmailAndPassword, signInAnonymously } from 'firebase/auth';
 import {
@@ -13,9 +13,9 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export function Header() {
   const { user, isAdmin } = useAuth();
