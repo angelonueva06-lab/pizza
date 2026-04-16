@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Menu categories like Pizzas, Sides, etc.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Individual pizza or food item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "categoryId": { "type": "string" },
+        "image": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "inventoryCount": { "type": "number" }
+      },
+      "required": ["name", "price", "categoryId"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "ready", "on the way", "delivered"] },
+        "totalAmount": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" }
+      },
+      "required": ["userId", "status", "totalAmount", "address", "phone"]
+    },
+    "DeliverySettings": {
+      "title": "DeliverySettings",
+      "description": "Global delivery configuration",
+      "type": "object",
+      "properties": {
+        "baseFee": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and role",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] }
+      }
+    }
+  },
+  "firestore": {
+    "categories": { "schema": "Category", "description": "Menu categories" },
+    "menuItems": { "schema": "MenuItem", "description": "Menu items" },
+    "orders": { "schema": "Order", "description": "Customer orders" },
+    "settings": { "schema": "DeliverySettings", "description": "App settings" },
+    "users": { "schema": "User", "description": "User profiles" }
+  }
+}

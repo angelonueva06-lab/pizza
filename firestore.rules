@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: categories
+    // Fields: name (string), description (string)
+    //
+    // Collection: menuItems
+    // Fields: name (string), description (string), price (number), categoryId (string), image (string), isAvailable (bool), inventoryCount (number)
+    //
+    // Collection: orders
+    // Fields: userId (string), status (string), totalAmount (number), deliveryFee (number), address (string), phone (string), createdAt (timestamp), items (list)
+    //
+    // Collection: settings
+    // Fields: baseFee (number), freeDeliveryThreshold (number)
+    //
+    // Collection: users
+    // Fields: email (string), role (string)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         (request.auth.token.email == "angelonueva06@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isRider() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'rider' || isAdmin());
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidOrder(data) {
+      return data.userId is string &&
+             data.status in ['pending', 'preparing', 'ready', 'on the way', 'delivered'] &&
+             data.totalAmount is number &&
+             data.address is string && data.address.size() > 0 && data.address.size() < 500 &&
+             data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 15;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /menuItems/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      // Owners can read their own orders. Admins and Riders can read all orders (to manage/deliver).
+      allow read: if isOwner(resource.data.userId) || isAdmin() || isRider();
+      
+      // Only the owner can create an order for themselves.
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      
+      // Admins can update anything.
+      // Riders can only update the status.
+      // Owners can update their own orders (e.g., to cancel if still pending).
+      allow update: if isAdmin() || 
+                    (isRider() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
+                    (isOwner(resource.data.userId) && resource.data.status == 'pending');
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow update: if isAdmin() || isOwner(userId);
+    }
+  }
+}
